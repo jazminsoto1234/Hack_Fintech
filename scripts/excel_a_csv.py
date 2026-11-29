@@ -2,9 +2,9 @@
 Convierte cada hoja de un Excel a un CSV separado.
 
 Uso:
-    python excel_a_csv.py                         # usa el Excel por defecto
-    python excel_a_csv.py archivo.xlsx            # otro Excel
-    python excel_a_csv.py archivo.xlsx carpeta/   # otra carpeta de salida
+    python scripts/excel_a_csv.py                         # usa el Excel por defecto
+    python scripts/excel_a_csv.py archivo.xlsx            # otro Excel
+    python scripts/excel_a_csv.py archivo.xlsx carpeta/   # otra carpeta de salida
 
 Requisitos: pip install pandas openpyxl
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
-BASE = Path(__file__).parent
+BASE = Path(__file__).resolve().parent.parent  # raíz del proyecto
 EXCEL_POR_DEFECTO = BASE / "millennium-cuotas-y-pagos-1nov.xlsx"
 SALIDA_POR_DEFECTO = BASE / "data" / "csv"
 

@@ -1,4 +1,4 @@
-# 6. Script `analizar_correlacion.py`
+# 6. Script `scripts/analizar_correlacion.py`
 
 Analiza cada variable de la **tabla FOTO** contra el target `y` y elimina las que sobran, antes de entrenar. Automatiza la **Prueba 2** y los pasos 1, 2, 3 y 5 de la sección 4.4 del [doc 04](04_variables_y_tablas.md).
 
@@ -7,13 +7,15 @@ Un `.csv` o `.parquet` con **una fila por `id_contrato` × `fecha_corte`**, la c
 
 Las columnas de control **no se analizan** (no son variables): `id_contrato`, `fecha_corte`, `codigo_unidad`, `fold`, `semanas_historia`, `cobertura_gps_14d`. Se pueden agregar más con `--excluir`.
 
+> 🔄 En los datos reales la llave se llama **`codigo_cliente`** (no `id_contrato`): hay que pasarla con `--excluir codigo_cliente` para que no se analice como variable.
+
 ```bash
 pip install pandas numpy            # pyarrow solo si usan .parquet
 
-python analizar_correlacion.py --demo                          # probar con datos sintéticos
-python analizar_correlacion.py data/tabla_foto.csv             # caso normal
-python analizar_correlacion.py data/tabla_foto.csv --proteger atraso_actual ratio_km_7d_vs_base
-python analizar_correlacion.py data/tabla_foto.csv --umbral-corr 0.85 --guardar-tabla
+python scripts/analizar_correlacion.py --demo                          # probar con datos sintéticos
+python scripts/analizar_correlacion.py data/tabla_foto.csv             # caso normal
+python scripts/analizar_correlacion.py data/tabla_foto.csv --proteger atraso_actual ratio_km_7d_vs_base
+python scripts/analizar_correlacion.py data/tabla_foto.csv --umbral-corr 0.85 --guardar-tabla
 ```
 
 ## Qué hace, paso a paso

@@ -1,0 +1,6 @@
+# Instalar con:  .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+pandas==3.1.1
+numpy==2.5.5
+scikit-learn==1.9.1
+lightgbm==4.7.0
+openpyxl>=3.1   # solo para scripts/excel_a_csv.py (leer el Excel)

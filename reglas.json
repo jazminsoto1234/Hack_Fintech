@@ -1,0 +1,18 @@
+{
+  "_nota": "Reglas del negocio. Cambiar aquí (no en el código) si Millennium anuncia un cambio. Ver docs/08_variables_aprobadas.md",
+
+  "cortes_entrenamiento": ["2026-09-06", "2026-09-13", "2026-09-20", "2026-09-27"],
+  "corte_prediccion": "2026-11-01",
+
+  "target": {
+    "dias_ventana_cuotas": 14,
+    "dias_atraso_minimo": 7,
+    "dias_limite_impaga": 29,
+    "refinanciada_cuenta_como_atraso": true
+  },
+
+  "variables": {
+    "dias_ventana_historia": 14,
+    "dias_aprobacion_refinanciamiento": 7
+  }
+}

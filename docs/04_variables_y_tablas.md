@@ -1,5 +1,9 @@
 # 4. Variables, tablas y cómo comprobar la hipótesis
 
+> 🔄 **Actualizado el 29 nov 2026** con la respuesta de Millennium: los datos son **solo** el Excel "Cuotas y pagos" y la API de recorridos (31 ago – 1 nov). Ya **no** existen `estados_semanales`, `contratos`, `pagos`, `viajes`, `puntos_gps` ni `evaluacion`.
+> Este catálogo es una **lista de ideas**, no una decisión: cada variable se acuerda con el equipo antes de construirla. ❌ = no se puede calcular con los datos disponibles.
+> ✅ Las variables **ya aprobadas** están en [08_variables_aprobadas.md](08_variables_aprobadas.md).
+
 > **Hipótesis del reto:** *"Antes de que un chofer deje de pagar, su forma de usar el carro cambia."*
 
 ## 4.1 Cómo comprobarla o desmentirla (4 pruebas)
@@ -20,7 +24,7 @@
 ### Prueba 2 — Cada variable por separado
 - Dividir en **quintiles** y calcular el **% de atraso** de cada grupo. Si sube de forma ordenada, la variable sirve.
 - Apoyo: **AUC individual** e **Information Value (IV)**. Referencia: IV < 0.02 no sirve · 0.1–0.3 buena · > 0.5 sospecha de fuga.
-- 👉 Esto lo automatiza `analizar_correlacion.py` (doc 06).
+- 👉 Esto lo automatiza `scripts/analizar_correlacion.py` (doc 06).
 
 ### Prueba 3 — ¿El GPS aporta algo que los pagos no ven? (decisiva)
 1. **Comparar modelos:** solo pagos vs. pagos + GPS, en el top 20 %, en varios cortes. La mejora debe repetirse.
@@ -29,16 +33,18 @@
 ### Prueba 4 — Descartar explicaciones falsas
 - **Efecto flota:** comparar el carro con la flota esa misma semana.
 - **Falla del GPS:** repetir la Prueba 1 solo con días de buena cobertura.
-- **Producto y rastreador:** el patrón debe cumplirse en A, B, C y en ambos modelos de rastreador.
+- **Rastreador:** el patrón debe cumplirse en ambos modelos de rastreador (si la API lo informa). ❌ El producto (A, B, C) no viene en el Excel.
 
 ## 4.2 Arquitectura de tablas (3 niveles)
 
 ```
-NIVEL 1 (crudo)           NIVEL 2 (intermedio)         NIVEL 3 (entrenamiento)
-puntos_gps, viajes  ───►  Tabla DIARIA por carro  ──┐
-pagos, contratos    ───►  Tabla por CUOTA          ──┼──►  Tabla FOTO
-estados_semanales   ───►  Tabla SEMANAL de atraso  ──┘     (contrato × fecha_corte)
+NIVEL 1 (crudo)                      NIVEL 2 (intermedio)         NIVEL 3 (modelo)
+API de recorridos GPS          ───►  Tabla DIARIA por carro  ──┐
+Excel: hoja "Cuotas y pagos"   ───►  Tabla por CUOTA          ──┴──►  Tabla FOTO
+                                                                     (contrato × fecha_corte)
 ```
+
+El atraso ya no viene de una tabla semanal: se calcula con las **fechas de pago** de cada cuota.
 
 ### Tabla diaria por carro (fila = carro × día)
 
@@ -57,28 +63,33 @@ estados_semanales   ───►  Tabla SEMANAL de atraso  ──┘     (contra
 | `odometro_km` | `io16` ÷ 1000 (último valor del día) |
 | `trabajo` | 1 si se usó para trabajar (ej. > 30 km) |
 
-### Tabla por cuota (fila = cuota)
+### Tabla por cuota (fila = cuota) — es la hoja "Cuotas y pagos"
 
-| Columna | Descripción |
+| Columna del Excel | Descripción |
 |---|---|
-| `id_contrato`, `nro_cuota` | Llave |
-| `fecha_vencimiento`, `monto` | Cuándo vence y cuánto es |
-| `fecha_pago`, `monto_pagado` | **Solo si ocurrieron antes del corte** |
-| `dias_tarde` | Días entre vencimiento y pago |
-| `pago_parcial` | 1 si pagó menos de lo debido |
+| Código de cliente, N° de cuota | Llave |
+| Código de unidad (API) | Llave para el GPS |
+| Fecha esperada de pago | Cuándo vence |
+| Fecha del primer pago, Fecha en que se completó | **Solo se usan si ocurrieron antes del corte** |
+| N° de pagos, Días hasta el primer pago, Días de atraso | Medidos **al 1 nov** (ojo con el corte temporal) |
+| Comentario | Fraccionada (completada / en curso) o Refinanciada |
 
-### Tabla FOTO — la de entrenamiento (fila = contrato × fecha de corte)
+❌ No hay **monto** de la cuota ni **monto pagado**: un pago parcial solo se ve como "pagó algo, pero no completó".
 
-Una foto por contrato por semana en todo el histórico; misma estructura que `evaluacion`.
+### Tabla FOTO (fila = contrato × fecha de corte)
+
+- **Predicción:** una foto por contrato al **1 nov 2026** (los 492 de la plantilla).
+- **Entrenamiento:** ⏸️ fotos en fechas anteriores, **por decidir con el equipo** (ver doc 03, "Ejemplos para entrenar").
 
 ```
-  semanas -8 ... -3          -2  -1  │ CORTE │  +1  +2
-  └── "su normal" ──┘   └─reciente─┘ │       │ └─ETIQUETA─┘
-       (línea base)    (últimos 14d) │       │ (¿llega a 7+ días de atraso?)
+  semanas -8 ... -3          -2  -1  │ CORTE │  +1  +2  ...  30 nov
+  └── "su normal" ──┘   └─reciente─┘ │       │ └─ETIQUETA────────┘
+       (línea base)    (últimos 14d) │       │ (¿alguna de las 2 cuotas siguientes
+                                     │       │  se paga con 7+ días o sigue impaga?)
   ◄────────── solo datos de antes ───┘       └──► solo para la etiqueta
 ```
 
-La línea base termina 2 semanas antes del corte **a propósito**, para que la caída reciente no contamine "su normal".
+La línea base termina 2 semanas antes del corte **a propósito**, para que la caída reciente no contamine "su normal". Con el GPS desde el 31 ago, al 1 nov hay unas 9 semanas de historia.
 
 ## 4.3 Catálogo de variables (tabla FOTO)
 
@@ -88,17 +99,17 @@ Prioridad esperada: ⭐⭐⭐ muy importante · ⭐⭐ importante · ⭐ complem
 
 | Columna | Para qué |
 |---|---|
-| `id_contrato`, `fecha_corte` | Llave |
+| `codigo_cliente`, `fecha_corte` | Llave (en la entrega se llama `codigo_cliente`) |
 | `fold` | Grupo de validación por tiempo |
 | `semanas_historia` | Cuánta historia tiene el contrato |
 | `cobertura_gps_14d` | Analizar resultados según calidad de señal |
-| **`y`** | **1 si llega a 7+ días de atraso en (corte, corte + 14 días]** |
+| **`y`** | **1 si alguna de sus 2 cuotas siguientes se paga con 7+ días de atraso o sigue impaga a la fecha límite** (regla oficial para el corte del 1 nov: cuotas del 2–15 nov, límite 30 nov) |
 
 ### B. Pagos e historial (el modelo "solo pagos" usa B + C)
 
 | Variable | Cálculo | Qué esperamos | Prioridad |
 |---|---|---|---|
-| `atraso_actual` | Días de atraso en el último estado semanal antes del corte | Más atraso → más riesgo | ⭐⭐⭐ |
+| `atraso_actual` | Días de atraso al corte, calculados con las fechas de pago de las cuotas | Más atraso → más riesgo | ⭐⭐⭐ |
 | `max_atraso_8s` | Máximo atraso de las últimas 8 semanas | Si ya se atrasó, se repite | ⭐⭐⭐ |
 | `n_cuotas_tarde_8s` | Cuotas pagadas tarde en 8 semanas | Hábito de pagar tarde | ⭐⭐⭐ |
 | `prom_dias_tarde` | Promedio de días tarde por cuota | Qué tan tarde suele pagar | ⭐⭐ |
@@ -112,11 +123,11 @@ Prioridad esperada: ⭐⭐⭐ muy importante · ⭐⭐ importante · ⭐ complem
 
 | Variable | Cálculo | Qué esperamos | Prioridad |
 |---|---|---|---|
-| `producto` | A, B o C | Riesgo distinto por producto | ⭐⭐ |
-| `antiguedad_semanas` | Semanas desde el inicio | Primeros meses más riesgosos | ⭐⭐ |
-| `pct_pagado` | Cuotas pagadas ÷ total | Cerca del final, más motivación | ⭐ |
-| `monto_cuota` | Monto de la cuota | Más carga | ⭐ |
-| `modelo_rastreador` | Modelo 1 o 2 | Corrige diferencias de reporte | ⭐ (control) |
+| `producto` ❌ | A, B o C | Riesgo distinto por producto | No viene en el Excel |
+| `antiguedad_semanas` | Semanas desde el inicio (se aproxima con el N° de cuota) | Primeros meses más riesgosos | ⭐⭐ |
+| `pct_pagado` ❌ | Cuotas pagadas ÷ total | Cerca del final, más motivación | No sabemos el total de cuotas del contrato |
+| `monto_cuota` ❌ | Monto de la cuota | Más carga | No viene en el Excel |
+| `modelo_rastreador` | Modelo 1 o 2 | Corrige diferencias de reporte | ⭐ (control, si la API lo informa) |
 
 ### D. GPS — nivel
 
@@ -153,7 +164,7 @@ Prioridad esperada: ⭐⭐⭐ muy importante · ⭐⭐ importante · ⭐ complem
 
 | Variable | Cálculo | Qué esperamos | Prioridad |
 |---|---|---|---|
-| `cuota_por_km` | Monto de cuota ÷ km de la última semana | Cuánto le "cuesta" la cuota según lo que trabaja | ⭐⭐⭐ |
+| `cuota_por_km` ❌ | Monto de cuota ÷ km de la última semana | Cuánto le "cuesta" la cuota según lo que trabaja | No hay monto de cuota |
 | `caida_uso_con_atraso_previo` | 1 si `ratio_km` < 0.6 **y** `max_atraso_8s` > 0 | Grupo 🔴 "ya en espiral" | ⭐⭐ |
 | `paga_tarde_pero_trabaja` | 1 si `n_cuotas_tarde` > 0 **y** `ratio_km` ≥ 0.9 | Grupo 🟢 "se pone al día solo" | ⭐⭐ |
 
@@ -175,6 +186,6 @@ De ~40 a ~20–30 variables:
 5. **Estabilidad:** importante **en todos** los cortes, no en uno solo.
 6. **Explicable:** si cobranzas no la entendería, pensarlo dos veces.
 
-Los pasos 1, 2, 3 y 5 los hace `analizar_correlacion.py` (ver [06_analisis_correlacion.md](06_analisis_correlacion.md)).
+Los pasos 1, 2, 3 y 5 los hace `scripts/analizar_correlacion.py` (ver [06_analisis_correlacion.md](06_analisis_correlacion.md)).
 
 > **A esperar:** en el modelo completo, las de pagos (`atraso_actual`, `max_atraso_8s`, `dias_a_vencimiento`) serán las más importantes. Es normal. El GPS brilla en **mejorar el top 20 %** y sobre todo en **contratos con historial limpio**.

@@ -20,11 +20,11 @@ Qué hace:
      la de mayor IV y elimina la otra.
 
 Uso:
-    python analizar_correlacion.py data/tabla_foto.csv
-    python analizar_correlacion.py data/tabla_foto.parquet --target y --umbral-corr 0.85
-    python analizar_correlacion.py data/tabla_foto.csv --proteger atraso_actual ratio_km_7d_vs_base
-    python analizar_correlacion.py data/tabla_foto.csv --guardar-tabla
-    python analizar_correlacion.py --demo        # prueba con datos sintéticos (no reales)
+    python scripts/analizar_correlacion.py data/tabla_foto.csv
+    python scripts/analizar_correlacion.py data/tabla_foto.parquet --target y --umbral-corr 0.85
+    python scripts/analizar_correlacion.py data/tabla_foto.csv --proteger atraso_actual ratio_km_7d_vs_base
+    python scripts/analizar_correlacion.py data/tabla_foto.csv --guardar-tabla
+    python scripts/analizar_correlacion.py --demo        # prueba con datos sintéticos (no reales)
 
 Salidas (por defecto en data/reportes/correlacion/, carpeta ignorada por git):
     resumen_variables.csv       una fila por variable: métricas + decisión + motivo
@@ -48,7 +48,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-BASE = Path(__file__).parent
+BASE = Path(__file__).resolve().parent.parent  # raíz del proyecto
 SALIDA_POR_DEFECTO = BASE / "data" / "reportes" / "correlacion"
 
 # Columnas de control: NO son variables del modelo (ver docs/04, sección 4.3.A)

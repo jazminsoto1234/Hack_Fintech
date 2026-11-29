@@ -1,5 +1,7 @@
 # 5. Papers e investigaciones relacionadas
 
+> 🔄 **Revisado el 29 nov 2026** con las reglas vigentes del reto. **Los papers se mantienen**: respaldan la **lógica** (caída de uso → menos ingreso → atraso), y eso no cambió. Lo que cambió es **qué variables se pueden construir** con nuestros datos (ver 5.3 y 5.5).
+
 > **Resumen:** no encontramos ningún paper que haga exactamente esto (GPS de carros en leasing para choferes de app → predecir atraso). Hay **un estudio muy cercano** (camiones) y varios grupos de evidencia que respaldan partes de la hipótesis.
 
 ## 5.1 El más cercano: Chen et al. (2024), *Transportation Research Part E*
@@ -45,19 +47,19 @@
 
 ## 5.3 Variables respaldadas por la literatura
 
-| Variable nuestra | Respaldo | Fuerza |
-|---|---|---|
-| `ratio_km_7d_vs_base` | Chen 2024, JPMorgan, LightGBM 2024 | 🟢 Fuerte |
-| Regularidad / variabilidad del uso | Björkegren, Chen | 🟢 Fuerte |
-| `pendiente_km_4s` | Chen, JPMorgan | 🟢 Fuerte |
-| Historial de pagos tardíos | Todos (con el matiz PAYGo) | 🟢 Fuerte, mezclada con uso |
-| Zonas / lugares | Chen | 🟡 Media |
-| `km_por_hora_activa` | Georgetown | 🟡 Media, idea nueva |
-| `cambio_pct_nocturno` | Chicago | 🟡 Media |
-| `odometro_km` | Experian | 🟡 Media, nueva |
-| `cuotas_adelantadas` | JPMorgan | 🟡 Media, nueva |
-| Horas sin señal | Práctica (Moove, Watu, trampas del reto) | 🟠 Propia, a probar |
-| Contexto flota / combustible | Reserva Federal, Watu | 🟠 Indirecta |
+| Variable nuestra | Respaldo | Fuerza | ¿Se puede con nuestros datos? |
+|---|---|---|---|
+| `ratio_km_7d_vs_base` | Chen 2024, JPMorgan, LightGBM 2024 | 🟢 Fuerte | ⚠️ Sí, pero con base corta: el GPS empieza el 31 ago |
+| Regularidad / variabilidad del uso | Björkegren, Chen | 🟢 Fuerte | ✅ Sí (API) |
+| `pendiente_km_4s` | Chen, JPMorgan | 🟢 Fuerte | ✅ Sí (API) |
+| Historial de pagos tardíos | Todos (con el matiz PAYGo) | 🟢 Fuerte, mezclada con uso | ✅ Sí (fechas del Excel) |
+| Zonas / lugares | Chen | 🟡 Media | ✅ Si la API trae la zona |
+| `km_por_hora_activa` | Georgetown | 🟡 Media, idea nueva | ✅ Sí (API) |
+| `cambio_pct_nocturno` | Chicago | 🟡 Media | ✅ Sí (API) |
+| `odometro_km` | Experian | 🟡 Media, nueva | ✅ Si la API trae `io16` |
+| `cuotas_adelantadas` | JPMorgan | 🟡 Media, nueva | ⚠️ Solo como "pagó antes de la fecha"; no hay montos |
+| Horas sin señal | Práctica (Moove, Watu, trampas del reto) | 🟠 Propia, a probar | ✅ Sí (API) |
+| Contexto flota / combustible | Reserva Federal, Watu | 🟠 Indirecta | ⚠️ Flota sí (comparar carros); combustible no |
 
 ## 5.4 Diapositiva sugerida: "Qué dice la evidencia"
 1. "Primero cae el ingreso y luego viene el atraso" (JPMorgan Chase Institute).
@@ -65,6 +67,15 @@
 3. "El GPS ya se usó para vigilar préstamos de camiones; nosotros lo aplicamos a choferes de app en Lima" (Chen 2024).
 
 > ⚠️ Varios estudios son de hipotecas, celulares o paneles solares. Úsenlos como **respaldo de la lógica**, no como prueba de que funcionará igual. La prueba real son las 4 pruebas del doc 04 con los datos de Millennium.
+
+## 5.5 Qué cambió con las reglas vigentes (29 nov)
+
+| Antes suponíamos | Ahora | Qué implica para los papers |
+|---|---|---|
+| GPS desde el 2 de marzo (~8 meses) | API solo del **31 ago al 1 nov** (~9 semanas) | La "tendencia de largo plazo" de Chen 2024 queda limitada. Las comparaciones "vs. su normal" usan ventanas **cortas** |
+| Muchas fotos semanales con respuesta conocida | **Una sola fecha de corte** (1 nov) para la entrega | La validación "avanzando en el tiempo" sigue siendo la recomendada, pero con pocas fechas pasadas (⏸️ por decidir) |
+| Tablas con producto y monto de la cuota | Solo fechas de pago y comentarios | Sin montos: el "colchón" de JPMorgan solo se mide como pagos adelantados. PAYGo ("impagos al final del contrato") no se puede usar: no sabemos cuántas cuotas tiene cada contrato |
+| Muchos contratos y semanas | **492 contratos** | Refuerza a Albanesi y Chen: con pocos datos, **Gradient Boosting o regresión**, no redes profundas (Chen usó grafos + LSTM con miles de camiones) |
 
 ## Fuentes
 - [Chen et al. 2024, *Transportation Research Part E*](https://ideas.repec.org/a/eee/transe/v183y2024ics1366554524000358.html)

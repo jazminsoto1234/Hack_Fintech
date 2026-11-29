@@ -3,9 +3,15 @@ data/
 *.xlsx
 *.csv
 
+# Excepción: las predicciones SÍ van al repositorio (lo exige la entrega).
+# Solo códigos anonimizados + probabilidad; nunca datos de data/.
+!predicciones/
+!predicciones/*.csv
+
 # Token de la API
 .env
 api.txt
 
 # Python
 __pycache__/
+.venv/
