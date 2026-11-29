@@ -6,3 +6,6 @@ data/
 # Token de la API
 .env
 api.txt
+
+# Python
+__pycache__/
