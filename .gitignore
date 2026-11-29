@@ -1,0 +1,8 @@
+# Datos confidenciales del reto (Ley 29733) - no subir
+data/
+*.xlsx
+*.csv
+
+# Token de la API
+.env
+api.txt
