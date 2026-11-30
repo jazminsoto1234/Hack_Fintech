@@ -4,6 +4,7 @@ Predecir qué contratos de leasing de Millennium van a **atrasarse** en sus 2 cu
 
 - Reglas del reto (vigentes al 29 nov): [RETO_EXPLICADO.md](RETO_EXPLICADO.md)
 - Documentación y decisiones del equipo: [docs/](docs/README.md). Lo decidido y construido está en [docs/08_variables_aprobadas.md](docs/08_variables_aprobadas.md).
+- Reporte EDA pre-desarrollo (pagos + GPS y benchmarks): [docs/EDA_Insights_Benchmarks_Millennium.pdf](docs/EDA_Insights_Benchmarks_Millennium.pdf)
 
 > 🔒 Los datos son confidenciales (Ley 29733): `data/`, `*.xlsx`, `*.csv`, `.env` y `api.txt` **no** se suben. La única excepción es la carpeta `predicciones/`, que la entrega exige en el repositorio.
 

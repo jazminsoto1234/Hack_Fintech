@@ -12,6 +12,7 @@ Todo lo que investigamos y decidimos antes de programar. Léelos en orden.
 | 6 | [06_analisis_correlacion.md](06_analisis_correlacion.md) | Cómo usar `scripts/analizar_correlacion.py` para filtrar variables |
 | 7 | [07_contexto_negocio_y_cobranzas.md](07_contexto_negocio_y_cobranzas.md) | Millennium, Lizzo y Lizzo Yango: ideas para el pitch y acciones de cobranza |
 | 8 | [08_variables_aprobadas.md](08_variables_aprobadas.md) | **Decisiones tomadas**: cómo armar los ejemplos de entrenamiento y las variables aprobadas |
+| 📊 | [EDA_Insights_Benchmarks_Millennium.pdf](EDA_Insights_Benchmarks_Millennium.pdf) | **Análisis exploratorio (30 nov):** auditoría de pagos/plantilla, 5 preguntas de Millennium con GPS (32 u.) y benchmarks |
 
 > El enunciado resumido del reto, **con las reglas vigentes (29 nov)**, está en [`../RETO_EXPLICADO.md`](../RETO_EXPLICADO.md). Si algo de estos docs lo contradice, manda ese archivo.
 > - **Bonus ("hallazgo"):** va en la misma entrega (láminas, video o repositorio).
