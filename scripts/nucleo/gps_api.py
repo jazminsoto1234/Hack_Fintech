@@ -390,7 +390,9 @@ def seleccionar_unidades(n_muestra: int, todos: bool) -> list[str]:
 
 
 def descargar(solo_cache: bool = False, n_muestra: int = 64, todos: bool = False, workers: int = 6,
-              min_interval: float = 0.75, max_minutos: float = 9.0) -> None:
+              min_interval: float = 0.75, max_minutos: float = 9.0, desde: str = "", hasta: str = "") -> None:
+    """desde/hasta: tramo de códigos de unidad (orden alfabético; desde incluido, hasta excluido)
+    para repartir la descarga entre varias computadoras."""
     conv = importar_cache_existente()
     if conv:
         print(f"✔ Convertidas desde gps_cache/: {conv} unidades")
@@ -399,7 +401,8 @@ def descargar(solo_cache: bool = False, n_muestra: int = 64, todos: bool = False
     if not API_KEY:
         raise RuntimeError("Falta MILLENNIUM_API_KEY en .env")
 
-    objetivos = seleccionar_unidades(n_muestra, todos)
+    objetivos = [u for u in seleccionar_unidades(n_muestra, todos)
+                 if (not desde or u >= desde) and (not hasta or u < hasta)]
     pendientes = [u for u in objetivos if not ((DAILY_DIR / f"{u}.csv").exists() and (EVENTS_DIR / f"{u}.csv").exists())]
     print(f"📥 Objetivo: {len(objetivos)} unidades · Ya en disco: {len(objetivos) - len(pendientes)} · Pendientes: {len(pendientes)}")
     if not pendientes:
