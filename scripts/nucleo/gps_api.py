@@ -330,9 +330,15 @@ def _descargar_ventana(code: str, f_iso: str, t_iso: str, limiter: RateLimiter) 
     sub_out = []
     for sa, sb in _generar_ventanas(f_iso, t_iso, 7):
         d7 = fetch_exact(sa, sb, timeout=95)
-        if d7 is None:
-            raise RuntimeError(f"Falló subventana {sa}..{sb} para {code}")
-        sub_out.append(d7)
+        if d7 is not None:
+            sub_out.append(d7)
+            continue
+        # Unidades con muchísimos puntos: la API falla con 7 días -> trozos de 2 días
+        for sa2, sb2 in _generar_ventanas(sa, sb, 2):
+            d2 = fetch_exact(sa2, sb2, timeout=180)
+            if d2 is None:
+                raise RuntimeError(f"Falló subventana {sa2}..{sb2} para {code}")
+            sub_out.append(d2)
     return sub_out
 
 
