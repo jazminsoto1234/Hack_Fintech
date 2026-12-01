@@ -1,11 +1,20 @@
 {
-  "_nota": "Reglas del negocio. Cambiar aquí (no en el código) si Millennium anuncia un cambio. Ver docs/08_variables_aprobadas.md",
+  "_nota": "Reglas del negocio y parámetros de evaluación/cobranza. Cambiar aquí (no en el código) si Millennium anuncia un cambio.",
 
-  "cortes_entrenamiento": ["2026-09-06", "2026-09-13", "2026-09-20", "2026-09-27"],
+  "cortes_entrenamiento": [
+    "2026-09-06",
+    "2026-09-13",
+    "2026-09-20",
+    "2026-09-27",
+    "2026-10-04",
+    "2026-10-11"
+  ],
   "corte_prediccion": "2026-11-01",
+  "fecha_max_datos": "2026-11-01",
 
   "target": {
     "dias_ventana_cuotas": 14,
+    "cuotas_esperadas_ventana": 2,
     "dias_atraso_minimo": 7,
     "dias_limite_impaga": 29,
     "refinanciada_cuenta_como_atraso": true
@@ -13,6 +22,59 @@
 
   "variables": {
     "dias_ventana_historia": 14,
-    "dias_aprobacion_refinanciamiento": 7
+    "dias_aprobacion_refinanciamiento": 7,
+    "dias_ventana_gps_reciente": 7,
+    "dias_ventana_gps_media": 14,
+    "dias_base_gps_min_offset": 14,
+    "dias_base_gps_max_offset": 41,
+    "min_horas_senal_dia_valido": 4,
+    "umbral_km_dia_trabajo": 20.0
+  },
+
+  "evaluacion": {
+    "top_pct": 0.20,
+    "cobertura_gps_minima_modelo_combinado": 0.90,
+    "validaciones": [
+      {
+        "nombre": "val_27sep",
+        "cortes_train": ["2026-09-06", "2026-09-13"],
+        "corte_test": "2026-09-27"
+      },
+      {
+        "nombre": "val_04oct",
+        "cortes_train": ["2026-09-06", "2026-09-13", "2026-09-20"],
+        "corte_test": "2026-10-04"
+      },
+      {
+        "nombre": "val_11oct",
+        "cortes_train": ["2026-09-06", "2026-09-13", "2026-09-20", "2026-09-27"],
+        "corte_test": "2026-10-11"
+      }
+    ]
+  },
+
+  "cobranzas": {
+    "capacidad_diaria_por_ejecutivo": 40,
+    "umbral_critico": 0.75,
+    "umbral_alto": 0.45,
+    "umbral_medio": 0.25,
+    "atraso_visita_dias": 21,
+    "canales": [
+      "Visita + Llamada",
+      "Llamada urgente + Acuerdo",
+      "Llamada preventiva",
+      "WhatsApp personalizado",
+      "WhatsApp automatico D-1"
+    ],
+    "acciones_por_perfil": {
+      "sin_senal_gps": "Verificar estado del equipo GPS y contactar por WhatsApp/llamada antes de asumir inactividad",
+      "evento_gps_alerta": "Revisar alerta técnica de desconexión/manipulación del GPS y validar situación de la unidad",
+      "en_espiral_atraso_y_baja_eficiencia": "Prioridad máxima (revisión humana): llamada para ofrecer acuerdo de fraccionamiento o revisión operativa",
+      "al_dia_caida_actividad": "Llamada preventiva antes del vencimiento para consultar si hay falla mecánica/siniestro (recordar congelamiento Lizzo+)",
+      "sobretrabajo_baja_eficiencia": "Contacto preventivo por baja eficiencia en jornada: revisar gastos operativos o necesidad de apoyo antes del vencimiento",
+      "pago_parcial_o_refinanciado": "Seguimiento de saldo pendiente y confirmación de fecha de cierre para evitar 7+ días de atraso",
+      "pago_tarde_pero_activo": "Recordatorio amable por WhatsApp para mantener nivel Lizzo+ y cumplir cuota a tiempo",
+      "preventivo_general": "Recordatorio preventivo D-1 por WhatsApp antes del vencimiento de la cuota"
+    }
   }
 }

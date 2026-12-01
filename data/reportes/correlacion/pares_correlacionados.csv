@@ -1,0 +1,5 @@
+﻿variable_a,variable_b,corr_spearman
+atraso_actual,n_cuotas_impagas,0.9695671740087843
+n_cuotas_tarde_14d,racha_tarde,0.9272096549601246
+prom_dias_tarde_14d,prom_dias_primer_pago_14d,0.9798065440302597
+tiene_pago_parcial,pago_parcial_vencida,0.9932434722599413

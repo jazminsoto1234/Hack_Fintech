@@ -1,0 +1,154 @@
+{
+  "ganador_flota_pagos": "5_ensamble_pagos_mejorado",
+  "pooled_pagos": [
+    {
+      "validacion": "POOLED_OOT",
+      "corte_test": "all_folds",
+      "modelo": "5_ensamble_pagos_mejorado",
+      "n_train": 3,
+      "n_test": 1491,
+      "tasa_atraso_test": 0.289738430583501,
+      "captura_top20": 0.5925925925925926,
+      "precision_top20": 0.8561872909698997,
+      "lift_top20": 2.95503530286139,
+      "auc": 0.8655090406742909,
+      "pr_auc": 0.7848553600675384,
+      "brier": 0.11327767331707252,
+      "al_dia_captura_top20": 0.35365853658536583,
+      "al_dia_auc": 0.5971311214417627
+    },
+    {
+      "validacion": "POOLED_OOT",
+      "corte_test": "all_folds",
+      "modelo": "3_lightgbm_pagos_mejorado",
+      "n_train": 3,
+      "n_test": 1491,
+      "tasa_atraso_test": 0.289738430583501,
+      "captura_top20": 0.5856481481481481,
+      "precision_top20": 0.8461538461538461,
+      "lift_top20": 2.920405982905983,
+      "auc": 0.8634882226419054,
+      "pr_auc": 0.7764625047512513,
+      "brier": 0.1144789107924127,
+      "al_dia_captura_top20": 0.32926829268292684,
+      "al_dia_auc": 0.5947748837801693
+    },
+    {
+      "validacion": "POOLED_OOT",
+      "corte_test": "all_folds",
+      "modelo": "4_histgb_pagos_mejorado",
+      "n_train": 3,
+      "n_test": 1491,
+      "tasa_atraso_test": 0.289738430583501,
+      "captura_top20": 0.5833333333333334,
+      "precision_top20": 0.842809364548495,
+      "lift_top20": 2.9088628762541804,
+      "auc": 0.8616739674046097,
+      "pr_auc": 0.780451559672137,
+      "brier": 0.11498794923329744,
+      "al_dia_captura_top20": 0.34146341463414637,
+      "al_dia_auc": 0.5840046487932242
+    },
+    {
+      "validacion": "POOLED_OOT",
+      "corte_test": "all_folds",
+      "modelo": "2_lightgbm_7vars_base",
+      "n_train": 3,
+      "n_test": 1491,
+      "tasa_atraso_test": 0.289738430583501,
+      "captura_top20": 0.5810185185185185,
+      "precision_top20": 0.8394648829431438,
+      "lift_top20": 2.8973197696023782,
+      "auc": 0.8593263648445424,
+      "pr_auc": 0.7601088132421306,
+      "brier": 0.11705506982131503,
+      "al_dia_captura_top20": 0.32926829268292684,
+      "al_dia_auc": 0.5896882761255811
+    },
+    {
+      "validacion": "POOLED_OOT",
+      "corte_test": "all_folds",
+      "modelo": "1_logistica_7vars_base",
+      "n_train": 3,
+      "n_test": 1491,
+      "tasa_atraso_test": 0.289738430583501,
+      "captura_top20": 0.5254629629629629,
+      "precision_top20": 0.7591973244147158,
+      "lift_top20": 2.620285209959123,
+      "auc": 0.8443467369635924,
+      "pr_auc": 0.6989523638063914,
+      "brier": 0.13497346600406532,
+      "al_dia_captura_top20": 0.35365853658536583,
+      "al_dia_auc": 0.6201999617907406
+    },
+    {
+      "validacion": "POOLED_OOT",
+      "corte_test": "all_folds",
+      "modelo": "0_regla_atraso_actual",
+      "n_train": 3,
+      "n_test": 1491,
+      "tasa_atraso_test": 0.289738430583501,
+      "captura_top20": 0.4050925925925926,
+      "precision_top20": 0.5852842809364549,
+      "lift_top20": 2.0200436640654034,
+      "auc": 0.7784335326828246,
+      "pr_auc": 0.5074247339733224,
+      "brier": 0.25150899953664924,
+      "al_dia_captura_top20": 0.2073170731707317,
+      "al_dia_auc": 0.498551232248615
+    }
+  ],
+  "pooled_gps": [],
+  "top_features_pagos": [
+    {
+      "variable": "prom_dias_primer_pago_14d",
+      "shap_mean_abs": 0.44271500296011107,
+      "importancia_gain": 0.27370639003571773
+    },
+    {
+      "variable": "nro_cuota",
+      "shap_mean_abs": 0.3231810062746247,
+      "importancia_gain": 0.0997973619353522
+    },
+    {
+      "variable": "prom_dias_tarde_14d",
+      "shap_mean_abs": 0.29785670808028075,
+      "importancia_gain": 0.268302368989911
+    },
+    {
+      "variable": "atraso_actual",
+      "shap_mean_abs": 0.297338410686573,
+      "importancia_gain": 0.11332064630888926
+    },
+    {
+      "variable": "prom_dias_tarde_hist",
+      "shap_mean_abs": 0.24203091435027213,
+      "importancia_gain": 0.07006866061629709
+    },
+    {
+      "variable": "max_atraso_14d",
+      "shap_mean_abs": 0.22289189154361447,
+      "importancia_gain": 0.07106034684591467
+    },
+    {
+      "variable": "dias_desde_ultimo_pago",
+      "shap_mean_abs": 0.11548122650182575,
+      "importancia_gain": 0.03979301064538637
+    },
+    {
+      "variable": "tendencia_atraso_7d",
+      "shap_mean_abs": 0.07890118138281345,
+      "importancia_gain": 0.022538521100340273
+    },
+    {
+      "variable": "n_cuotas_impagas",
+      "shap_mean_abs": 0.044821252606761175,
+      "importancia_gain": 0.02224892566573311
+    },
+    {
+      "variable": "racha_al_dia",
+      "shap_mean_abs": 0.032187405112551144,
+      "importancia_gain": 0.00316394915610484
+    }
+  ]
+}

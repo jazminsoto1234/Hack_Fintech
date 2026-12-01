@@ -175,10 +175,10 @@ El script avisa cuando una variable predice **muy** bien, por si usa datos del f
 
 ## 8.7 Modelos de solo pagos (29 nov)
 
-**Script:** `scripts/4_entrenar_modelos.py` · **Salida:** `data/reportes/modelos/` · Librerías instaladas en `.venv`: `scikit-learn`, `lightgbm`.
+**Script:** `scripts/6_entrenar_modelos.py` · **Salida:** `data/reportes/modelos/` · Librerías instaladas en `.venv`: `scikit-learn`, `lightgbm`.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/4_entrenar_modelos.py
+.\.venv\Scripts\python.exe scripts/6_entrenar_modelos.py
 ```
 
 **Modelos** (pasos 0, 1 y 2 del doc 03): con las **7 variables** de 8.2.
@@ -240,10 +240,10 @@ El script avisa cuando una variable predice **muy** bien, por si usa datos del f
 
 ## 8.9 CSV de respaldo: predicciones de solo pagos ✅ (29 nov)
 
-**Script:** `scripts/5_generar_predicciones.py` · **Salida:** `predicciones/predicciones_solo_pagos.csv`
+**Script:** `scripts/7_generar_predicciones.py` · **Salida:** `predicciones/predicciones_solo_pagos.csv`
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/5_generar_predicciones.py
+.\.venv\Scripts\python.exe scripts/7_generar_predicciones.py
 ```
 
 - **Modelo:** LightGBM (el mejor en la validación, 8.7), entrenado con los **4 cortes de septiembre** (1 986 filas).
@@ -258,7 +258,9 @@ CLI10027,2026-11-01,0.1019
 - **Controles automáticos:** fecha de corte siempre `2026-11-01`, sin contratos repetidos, sin vacíos y probabilidades entre 0 y 1. Avisa si no son 492.
 - **Probabilidades:** mínima 0.03 · mediana 0.17 · máxima 0.94. El top 20 % (los ~98 más riesgosos) tiene probabilidad ≥ 0.80.
 
-**Pendientes antes de entregar:**
-- ⏸️ Comparar con la **plantilla oficial** de los 492 contratos cuando la tengamos (mismos códigos).
-- ⏸️ El `.gitignore` ignora todos los `*.csv`: para que este archivo vaya al repositorio (lo exige la entrega) hay que agregar una **excepción solo para `predicciones/`**, nunca para `data/`.
-- Este CSV es el **respaldo**: se reemplaza cuando el modelo con GPS le gane.
+**Pendientes / Actualizaciones (30 nov 2026):**
+- ✅ **Plantilla oficial verificada:** coincidencia 100 % con los 492 contratos (`CLI30106`, `CLI54992`, `CLI56216`, `CLI73397`, `CLI78909`, `CLI82784` no tienen cuotas del 2–15 nov).
+- ✅ **`.gitignore`:** excepción configurada para `predicciones/*.csv`.
+- ✅ **Bug de refinanciadas corregido + cortes de octubre (4 oct y 11 oct):** 0 casos ambiguos al 1 nov, sumando +994 filas etiquetadas (2,980 en total).
+- ✅ **Mejora de pagos (`EnsamblePagos`) y pipeline GPS (`4_descargar_gps.py` + `5_procesar_gps.py`):** en validación OOT de 3 folds (1,491 filas), `EnsamblePagos` sube la captura Top 20 % de 58.1 % a **59.3 %** (AUC **0.866**, PR-AUC **0.785**). Con GPS (`41` unidades), `EnsamblePagosGPS` eleva AUC/PR-AUC a **0.889 / 0.843**.
+- ✅ **Orquestador único y bandeja ERP:** `scripts/ejecutar_todo.py` genera `predicciones/predicciones_final.csv`, `predicciones/predicciones_solo_pagos.csv` y `predicciones/bandeja_cobranzas_erp.csv` (40 clientes/ejecutivo/día).

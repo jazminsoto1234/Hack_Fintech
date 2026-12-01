@@ -4,6 +4,7 @@ Predecir qué contratos de leasing de Millennium van a **atrasarse** en sus 2 cu
 
 - Reglas del reto (vigentes al 29 nov): [RETO_EXPLICADO.md](RETO_EXPLICADO.md)
 - Documentación y decisiones del equipo: [docs/](docs/README.md). Lo decidido y construido está en [docs/08_variables_aprobadas.md](docs/08_variables_aprobadas.md).
+- Reporte EDA pre-desarrollo (pagos + GPS y benchmarks): [docs/EDA_Insights_Benchmarks_Millennium.pdf](docs/EDA_Insights_Benchmarks_Millennium.pdf)
 
 > 🔒 Los datos son confidenciales (Ley 29733): `data/`, `*.xlsx`, `*.csv`, `.env` y `api.txt` **no** se suben. La única excepción es la carpeta `predicciones/`, que la entrega exige en el repositorio.
 
@@ -18,20 +19,30 @@ hack_fintech/
 ├── reglas.json                ← reglas del negocio (7 días, 29 días, refinanciadas, cortes…). Cambiar AQUÍ si cambia una regla
 ├── requirements.txt           ← librerías de Python
 ├── scripts/                   ← flujo de trabajo, en orden (cada script es corto)
-│   ├── 1_excel_a_csv.py           Excel → CSV (data/csv/)
-│   ├── 2_armar_tabla.py           tabla contrato × corte: 7 variables + y
-│   ├── 3_analizar_correlacion.py  correlación de cada variable con y
-│   ├── 4_entrenar_modelos.py      entrena y evalúa los modelos de solo pagos
-│   ├── 5_generar_predicciones.py  CSV de entrega (492 contratos)
+│   ├── 1_excel_a_csv.py               Excel → CSV (data/csv/)
+│   ├── 2_armar_tabla.py               tabla contrato × corte: 7 variables aprobadas + 12 extra + y
+│   ├── 3_analizar_correlacion.py      correlación de cada variable con y
+│   ├── 4_descargar_gps.py             (opcional) descarga GPS de la API → data/gps_daily/ y gps_events/
+│   ├── 5_procesar_gps.py              variables GPS al corte (sin fuga) → data/tabla_pagos_gps.csv
+│   ├── 6_entrenar_modelos.py          validación por tiempo (bloque A flota + bloque B GPS)
+│   ├── 7_generar_predicciones.py      CSV de entrega: final y respaldo (492 contratos)
+│   ├── 8_generar_bandeja_cobranza.py  bandeja diaria para el ERP (40 clientes/ejecutivo)
+│   ├── ejecutar_todo.py               ★ corre 2, 5, 6, 7 y 8 de punta a punta
 │   └── nucleo/                    lógica compartida
 │       ├── rutas.py                   rutas del proyecto y lectura de reglas.json
 │       ├── excel.py                   conversión del Excel
 │       ├── cuotas.py                  lectura de la hoja "Cuotas y pagos"
 │       ├── tabla.py                   variables y respuesta y por corte
 │       ├── correlacion.py             AUC, IV, quintiles, estabilidad, fuga, redundancia
-│       └── modelos.py                 modelos, validación por tiempo y métricas
+│       ├── gps_api.py                 descarga GPS con límite de peticiones y resumen diario
+│       ├── gps.py                     variables GPS al corte
+│       ├── modelos.py                 modelos, ensambles, validación por tiempo y métricas
+│       ├── predicciones.py            CSV final y de respaldo
+│       └── cobranza.py                nivel de riesgo, canal, motivo y acción por contrato
 ├── predicciones/
-│   └── predicciones_solo_pagos.csv   ← CSV de respaldo para la entrega
+│   ├── predicciones_final.csv        ← Predicciones del modelo ganador (492 contratos)
+│   ├── predicciones_solo_pagos.csv   ← Respaldo baseline solo pagos (492 contratos)
+│   └── bandeja_cobranzas_erp.csv     ← Motivo, perfil, canal, prioridad diaria y acción ERP
 ├── docs/                      ← investigación y decisiones (01 a 08)
 ├── archivo/                   ← scripts viejos (reglas anteriores del reto); no se usan
 └── data/                      ← (no se sube) Excel convertido, tablas y reportes
@@ -48,15 +59,14 @@ python -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/1_excel_a_csv.py
-.\.venv\Scripts\python.exe scripts/2_armar_tabla.py
-.\.venv\Scripts\python.exe scripts/3_analizar_correlacion.py
-.\.venv\Scripts\python.exe scripts/4_entrenar_modelos.py
-.\.venv\Scripts\python.exe scripts/5_generar_predicciones.py
+.\.venv\Scripts\python.exe scripts/3_analizar_correlacion.py                    # opcional: revisar variables
+.\.venv\Scripts\python.exe scripts/4_descargar_gps.py --todos --max-minutos 25   # opcional: completar GPS (MILLENNIUM_API_KEY en .env)
+.\.venv\Scripts\python.exe scripts/ejecutar_todo.py
 ```
 
 > En Windows, antes de correr: `$env:PYTHONIOENCODING='utf-8'` para que se vean los emojis de la consola.
 
-**Si Millennium cambia una regla** (anuncio del lunes 30 nov, 8:00 p. m.): editar `reglas.json` y volver a correr los pasos 2 a 5.
+**Si Millennium cambia una regla** (anuncio del lunes 30 nov, 8:00 p. m.): editar `reglas.json` y volver a correr `.\.venv\Scripts\python.exe scripts/ejecutar_todo.py`.
 
 ---
 
@@ -90,7 +100,7 @@ python -m venv .venv
 | `nro_cuota` | 0.61 | **Sorpresa:** los clientes antiguos se atrasan más (36 % vs 18 %) |
 | `dias_desde_ultimo_pago`, `tiene_pago_parcial`, `tuvo_refinanciada` | 0.51–0.54 | Débiles para ordenar; útiles como motivo |
 
-### 5. Modelos de solo pagos (`scripts/4_entrenar_modelos.py`)
+### 5. Modelos de solo pagos (`scripts/6_entrenar_modelos.py`)
 Validación por tiempo: entrena con 6 y 13 sep, deja de hueco el 20 sep y prueba con el 27 sep.
 
 | Modelo | Captura top 20 % | Precisión top 20 % | AUC |
@@ -99,17 +109,29 @@ Validación por tiempo: entrena con 6 y 13 sep, deja de hueco el 20 sep y prueba
 | Regresión logística | 53 % | 76 % | 0.82 |
 | **LightGBM** | **57 %** (máximo posible ~70 %) | **81 %** | **0.84** |
 
-### 6. CSV de respaldo (`scripts/5_generar_predicciones.py`)
+### 6. CSV de respaldo (`scripts/7_generar_predicciones.py`)
 - LightGBM entrenado con los 4 cortes → `predicciones/predicciones_solo_pagos.csv`.
 - Formato: `codigo_cliente, fecha_corte (2026-11-01), probabilidad`, con 492 filas y controles automáticos.
 
 ---
 
+## ✅ Avances al 30 nov 2026 (tarde)
+
+- **Reglas blindadas y cortes de octubre incorporados (+50 % datos):** se corrigió el filtro de cuotas refinanciadas en `nucleo/tabla.py`, se parametrizaron cortes, folds y umbrales de cobranza en `reglas.json`, y se validó empíricamente que **4 oct y 11 oct** tienen `0` casos ambiguos al 1 nov (2,980 filas etiquetadas + 492 de predicción).
+- **Plantilla oficial verificada:** coincidencia 100 % con los 492 contratos (`6` clientes del Excel no tienen cuotas del 2–15 nov).
+- **Mejora del modelo de flota completa (POOLED OOT en 3 cortes, 1,491 filas):** el `Ensamble Pagos Mejorado` (19 variables de pagos sin fuga + pesos temporales) supera al baseline de 7 variables en todas las métricas: **59.3 %** vs 58.1 % captura Top 20 %, **85.6 %** vs 84.0 % precisión, **0.866** vs 0.859 AUC, **0.785** vs 0.760 PR-AUC y **35.4 %** vs 32.9 % captura en contratos al día.
+- **Telemetría GPS validada (41 unidades, 14.9M+ puntos explorados):**
+  - El modelo `Ensamble Pagos + GPS (Top 7)` eleva el desempeño en el subconjunto GPS a **0.889 AUC / 0.843 PR-AUC** (vs 0.887 / 0.829 solo pagos).
+  - Hallazgo clave: los futuros morosos conducen más de noche (`17.1 %` vs `14.2 %`) y salen más días (`6.48` vs `5.63 d/sem`), pero con menor eficiencia de jornada (`59.1 %` vs `67.3 %` tiempo en movimiento en clientes al día) y caída de `-19 %` km/día antes de atrasarse.
+- **Bandeja accionable para ERP (`predicciones/bandeja_cobranzas_erp.csv`):** 492 contratos priorizados con motivo (TreeSHAP), perfil del vehículo, canal (`Visita + Llamada`, `Llamada urgente`, `Llamada preventiva`, `WhatsApp personalizado / D-1`) y cupo diario de 40 clientes/ejecutivo.
+
+---
+
 ## ⏭️ Pendiente
 
-- [ ] Comparar el CSV con la **plantilla oficial** de 492 contratos.
-- [ ] **GPS:** descargar la API una vez (31 ago – 1 nov) y **proponer** variables de uso del carro.
-- [ ] Modelo **pagos + GPS** y comparar contra el de solo pagos (57 %).
-- [ ] **Motivo + acción** de cobranza por contrato (partir de las acciones base publicadas; ideas en `docs/07`).
-- [ ] Incorporar el **cambio de regla** (lunes 30 nov, 8:00 p. m.).
+- [x] Comparar el CSV con la **plantilla oficial** de 492 contratos (100 % coincidencia).
+- [x] Pipeline **GPS** incremental (`4_descargar_gps.py` + `5_procesar_gps.py`) y prueba en 41 unidades.
+- [x] **Motivo + acción** de cobranza por contrato listo para ERP (`bandeja_cobranzas_erp.csv`).
+- [ ] Completar descarga GPS del resto de la flota (`4_descargar_gps.py --todos`) si el tiempo/cuota de API lo permite (actualmente `predicciones_final.csv` usa el modelo uniforme de flota completa al no cubrir aún ≥90 % de GPS).
+- [ ] Incorporar el **cambio de regla** (lunes 30 nov, 8:00 p. m.) editando `reglas.json` y corriendo `ejecutar_todo.py`.
 - [ ] Entrega: repositorio + video (máx. 1 min) + PDF (máx. 7 láminas), **miércoles 2 dic, 4:00 p. m.**

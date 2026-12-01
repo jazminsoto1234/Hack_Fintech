@@ -1,6 +1,6 @@
 """
-⚠️ ARCHIVADO (29 nov 2026): usa reglas anteriores del reto (cortes semanales / tablas viejas).
-No es parte del flujo actual; ver README.md y docs/08_variables_aprobadas.md.
+# ⚠️ ARCHIVADO (29 nov 2026): usa reglas anteriores del reto (cortes semanales / tablas viejas).
+# No es parte del flujo actual; ver README.md y docs/08_variables_aprobadas.md.
 
 Arma la TABLA FOTO (una fila = id_contrato × fecha_corte) a partir de
 data/csv/cuotas_y_pagos.csv. Ver docs/03_modelo.md y docs/04_variables_y_tablas.md.
@@ -43,7 +43,8 @@ Después:
 
 Requisitos: pip install pandas numpy
 """
-
+# ⚠️ ARCHIVADO (29 nov 2026): usa reglas anteriores del reto (cortes semanales / tablas viejas).
+# No es parte del flujo actual; ver README.md y docs/08_variables_aprobadas.md.
 
 
 from __future__ import annotations

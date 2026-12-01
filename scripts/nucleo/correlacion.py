@@ -15,7 +15,7 @@ EPS = 0.5  # suavizado del WoE/IV cuando un grupo no tiene positivos o negativos
 class Opciones:
     target: str = "y"
     excluir: list[str] = field(default_factory=lambda: [
-        "codigo_cliente", "id_contrato", "fecha_corte", "codigo_unidad", "fold", "semanas_historia",
+        "codigo_cliente", "id_contrato", "fecha_corte", "codigo_unidad", "fold", "semanas_historia", "n_cuotas_ventana",
         "cobertura_gps_14d"])
     proteger: list[str] = field(default_factory=list)
     periodo: str = "fecha_corte"
