@@ -1,7 +1,7 @@
 {
-  "unidades_con_gps": 130,
+  "unidades_con_gps": 278,
   "unidades_flota_pred": 492,
-  "unidades_pred_con_gps": 128,
-  "cobertura_prediccion": 0.2602,
-  "filas_merged": 903
+  "unidades_pred_con_gps": 275,
+  "cobertura_prediccion": 0.5589,
+  "filas_merged": 1938
 }
