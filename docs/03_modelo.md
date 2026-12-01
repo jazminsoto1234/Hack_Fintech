@@ -95,7 +95,7 @@ El catálogo completo de variables está en [04_variables_y_tablas.md](04_variab
 - Árboles poco profundos, regularización y **early stopping** con validación por tiempo.
 - El desbalance preocupa poco: nos califican por **ordenar**, no por acertar 0/1.
 - **Calibrar** al final (ej. isotónica sobre la validación) para que "82 %" signifique ~82 %.
-- Antes de entrenar, pasar la tabla por `scripts/analizar_correlacion.py` (doc 06) para quitar variables con fuga, inútiles o redundantes.
+- Antes de entrenar, pasar la tabla por `scripts/3_analizar_correlacion.py` (doc 06) para quitar variables con fuga, inútiles o redundantes.
 
 ## 3.5 Del modelo a la bandeja de cobranzas
 1. El modelo ordena los 492 contratos; el **top 20 %** es la bandeja de cobranzas.

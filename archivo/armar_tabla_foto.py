@@ -43,8 +43,7 @@ Después:
 
 Requisitos: pip install pandas numpy
 """
-⚠️ ARCHIVADO (29 nov 2026): usa reglas anteriores del reto (cortes semanales / tablas viejas).
-No es parte del flujo actual; ver README.md y docs/08_variables_aprobadas.md.
+
 
 
 from __future__ import annotations

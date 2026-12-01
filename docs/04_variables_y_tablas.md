@@ -24,7 +24,7 @@
 ### Prueba 2 — Cada variable por separado
 - Dividir en **quintiles** y calcular el **% de atraso** de cada grupo. Si sube de forma ordenada, la variable sirve.
 - Apoyo: **AUC individual** e **Information Value (IV)**. Referencia: IV < 0.02 no sirve · 0.1–0.3 buena · > 0.5 sospecha de fuga.
-- 👉 Esto lo automatiza `scripts/analizar_correlacion.py` (doc 06).
+- 👉 Esto lo automatiza `scripts/3_analizar_correlacion.py` (doc 06).
 
 ### Prueba 3 — ¿El GPS aporta algo que los pagos no ven? (decisiva)
 1. **Comparar modelos:** solo pagos vs. pagos + GPS, en el top 20 %, en varios cortes. La mejora debe repetirse.
@@ -186,6 +186,6 @@ De ~40 a ~20–30 variables:
 5. **Estabilidad:** importante **en todos** los cortes, no en uno solo.
 6. **Explicable:** si cobranzas no la entendería, pensarlo dos veces.
 
-Los pasos 1, 2, 3 y 5 los hace `scripts/analizar_correlacion.py` (ver [06_analisis_correlacion.md](06_analisis_correlacion.md)).
+Los pasos 1, 2, 3 y 5 los hace `scripts/3_analizar_correlacion.py` (ver [06_analisis_correlacion.md](06_analisis_correlacion.md)).
 
 > **A esperar:** en el modelo completo, las de pagos (`atraso_actual`, `max_atraso_8s`, `dias_a_vencimiento`) serán las más importantes. Es normal. El GPS brilla en **mejorar el top 20 %** y sobre todo en **contratos con historial limpio**.

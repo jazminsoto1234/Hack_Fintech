@@ -24,9 +24,6 @@ Uso:
     python tabla_cruda.py
     python analizar_correlacion.py data/tabla_cruda_cuota_siguiente.csv --target y ...
 """
-⚠️ ARCHIVADO (29 nov 2026): usa reglas anteriores del reto (cortes semanales / tablas viejas).
-No es parte del flujo actual; ver README.md y docs/08_variables_aprobadas.md.
-
 
 from pathlib import Path
 

@@ -46,7 +46,7 @@ Si Millennium detecta la caída **antes** del atraso, puede ofrecer reprogramar,
 
 ## 1.7 Cambios en el repo (plan)
 - **`.gitignore`:** hoy ignora `*.csv`. Las predicciones **deben ir en el repositorio**, así que hay que agregar una excepción **solo para el archivo de predicciones**, nunca para datos.
-- **`scripts/excel_a_csv.py`:** sirve tal cual. El Excel trae la columna **"Código de unidad (API)"**, que es la llave para el GPS.
+- **`scripts/1_excel_a_csv.py`:** sirve tal cual. El Excel trae la columna **"Código de unidad (API)"**, que es la llave para el GPS.
 - **Etapas:**
   1. **Descarga del GPS:** una sola vez (31 ago – 1 nov), guardada en local, respetando el límite de 240 peticiones/min compartido. La API key va en `.env`.
   2. **Limpieza:** quitar duplicados; `io16` en metros → km; `distance` ya está en km; **no** usar `totaldistance` ni `ignition`; marcar huecos sin señal.

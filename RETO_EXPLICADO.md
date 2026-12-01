@@ -62,7 +62,7 @@ En simple:
 
 | Fuente | Qué tiene |
 |---|---|
-| **Excel `millennium-cuotas-y-pagos-1nov.xlsx`** | 3 hojas: **Cuotas y pagos** (una fila por cuota), **Diccionario** (qué es cada columna) y **Definiciones** (reglas del negocio). Convertido a CSV en `data/csv/` con `scripts/excel_a_csv.py`. |
+| **Excel `millennium-cuotas-y-pagos-1nov.xlsx`** | 3 hojas: **Cuotas y pagos** (una fila por cuota), **Diccionario** (qué es cada columna) y **Definiciones** (reglas del negocio). Convertido a CSV en `data/csv/` con `scripts/1_excel_a_csv.py`. |
 | **API de recorridos GPS** | `GET /api/integrations/v1/code/{code}` con header `X-API-Key`. `{code}` = columna **"Código de unidad (API)"**. Rango: **31 ago – 1 nov 2026**. |
 
 - Ambas fuentes llegan **hasta antes del 1 de noviembre**.

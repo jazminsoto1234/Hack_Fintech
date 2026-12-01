@@ -9,7 +9,7 @@ Todo lo que investigamos y decidimos antes de programar. Léelos en orden.
 | 3 | [03_modelo.md](03_modelo.md) | Qué modelo usar, su arquitectura y cómo mezclar pagos + GPS |
 | 4 | [04_variables_y_tablas.md](04_variables_y_tablas.md) | Cómo comprobar la hipótesis, las tablas de trabajo y el catálogo de variables |
 | 5 | [05_papers.md](05_papers.md) | Papers e investigaciones relacionadas, qué variables usaron y sus resultados |
-| 6 | [06_analisis_correlacion.md](06_analisis_correlacion.md) | Cómo usar `scripts/analizar_correlacion.py` para filtrar variables |
+| 6 | [06_analisis_correlacion.md](06_analisis_correlacion.md) | Cómo usar `scripts/3_analizar_correlacion.py` para filtrar variables |
 | 7 | [07_contexto_negocio_y_cobranzas.md](07_contexto_negocio_y_cobranzas.md) | Millennium, Lizzo y Lizzo Yango: ideas para el pitch y acciones de cobranza |
 | 8 | [08_variables_aprobadas.md](08_variables_aprobadas.md) | **Decisiones tomadas**: cómo armar los ejemplos de entrenamiento y las variables aprobadas |
 

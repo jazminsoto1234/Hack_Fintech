@@ -1,16 +1,6 @@
-# Datos confidenciales del reto (Ley 29733) - no subir
-data/
-*.xlsx
-*.csv
-
-# Excepción: las predicciones SÍ van al repositorio (lo exige la entrega).
-# Solo códigos anonimizados + probabilidad; nunca datos de data/.
-!predicciones/
-!predicciones/*.csv
 
 # Token de la API
 .env
-api.txt
 
 # Python
 __pycache__/

@@ -1,21 +1,19 @@
-# 6. Script `scripts/analizar_correlacion.py`
+# 6. Script `scripts/3_analizar_correlacion.py`
 
 Analiza cada variable de la **tabla FOTO** contra el target `y` y elimina las que sobran, antes de entrenar. Automatiza la **Prueba 2** y los pasos 1, 2, 3 y 5 de la sección 4.4 del [doc 04](04_variables_y_tablas.md).
 
 ## Qué necesita
-Un `.csv` o `.parquet` con **una fila por `id_contrato` × `fecha_corte`**, la columna target `y` (0/1) y las variables.
+Un `.csv` con **una fila por contrato × `fecha_corte`**, la columna target `y` (0/1) y las variables. Por defecto lee `data/tabla_pagos.csv` (paso 2) y escribe en `data/reportes/correlacion/`.
 
-Las columnas de control **no se analizan** (no son variables): `id_contrato`, `fecha_corte`, `codigo_unidad`, `fold`, `semanas_historia`, `cobertura_gps_14d`. Se pueden agregar más con `--excluir`.
+Las columnas de control **no se analizan** (no son variables): `codigo_cliente`, `id_contrato`, `fecha_corte`, `codigo_unidad`, `fold`, `semanas_historia`, `cobertura_gps_14d`. Se pueden agregar más con `--excluir`. La estabilidad se mide por **fecha de corte** (`--agrupar-periodo mes` para agrupar por mes).
 
-> 🔄 En los datos reales la llave se llama **`codigo_cliente`** (no `id_contrato`): hay que pasarla con `--excluir codigo_cliente` para que no se analice como variable.
+La lógica está en `scripts/nucleo/correlacion.py` (umbrales en la clase `Opciones`).
 
-```bash
-pip install pandas numpy            # pyarrow solo si usan .parquet
-
-python scripts/analizar_correlacion.py --demo                          # probar con datos sintéticos
-python scripts/analizar_correlacion.py data/tabla_foto.csv             # caso normal
-python scripts/analizar_correlacion.py data/tabla_foto.csv --proteger atraso_actual ratio_km_7d_vs_base
-python scripts/analizar_correlacion.py data/tabla_foto.csv --umbral-corr 0.85 --guardar-tabla
+```powershell
+.\.venv\Scripts\python.exe scripts/3_analizar_correlacion.py                    # caso normal (tabla_pagos)
+.\.venv\Scripts\python.exe scripts/3_analizar_correlacion.py --demo             # probar con datos sintéticos
+.\.venv\Scripts\python.exe scripts/3_analizar_correlacion.py --proteger atraso_actual
+.\.venv\Scripts\python.exe scripts/3_analizar_correlacion.py --umbral-corr 0.85 --guardar-tabla
 ```
 
 ## Qué hace, paso a paso

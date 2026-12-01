@@ -1,0 +1,6 @@
+dias_desde_ultimo_pago
+nro_cuota
+tiene_pago_parcial
+prom_dias_tarde_14d
+n_cuotas_tarde_14d
+atraso_actual

@@ -17,12 +17,19 @@ hack_fintech/
 ├── RETO_EXPLICADO.md          ← reglas vigentes del reto y entregables
 ├── reglas.json                ← reglas del negocio (7 días, 29 días, refinanciadas, cortes…). Cambiar AQUÍ si cambia una regla
 ├── requirements.txt           ← librerías de Python
-├── scripts/                   ← flujo de trabajo, en orden
-│   ├── excel_a_csv.py             1. Excel → CSV (data/csv/)
-│   ├── armar_tabla_pagos.py       2. Tabla de entrenamiento y predicción (7 variables + y)
-│   ├── analizar_correlacion.py    3. Correlación de cada variable con y
-│   ├── entrenar_modelos.py        4. Entrena y evalúa los modelos de solo pagos
-│   └── generar_predicciones.py    5. CSV de entrega (492 contratos)
+├── scripts/                   ← flujo de trabajo, en orden (cada script es corto)
+│   ├── 1_excel_a_csv.py           Excel → CSV (data/csv/)
+│   ├── 2_armar_tabla.py           tabla contrato × corte: 7 variables + y
+│   ├── 3_analizar_correlacion.py  correlación de cada variable con y
+│   ├── 4_entrenar_modelos.py      entrena y evalúa los modelos de solo pagos
+│   ├── 5_generar_predicciones.py  CSV de entrega (492 contratos)
+│   └── nucleo/                    lógica compartida
+│       ├── rutas.py                   rutas del proyecto y lectura de reglas.json
+│       ├── excel.py                   conversión del Excel
+│       ├── cuotas.py                  lectura de la hoja "Cuotas y pagos"
+│       ├── tabla.py                   variables y respuesta y por corte
+│       ├── correlacion.py             AUC, IV, quintiles, estabilidad, fuga, redundancia
+│       └── modelos.py                 modelos, validación por tiempo y métricas
 ├── predicciones/
 │   └── predicciones_solo_pagos.csv   ← CSV de respaldo para la entrega
 ├── docs/                      ← investigación y decisiones (01 a 08)
@@ -40,11 +47,11 @@ python -m venv .venv
 ```
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/excel_a_csv.py
-.\.venv\Scripts\python.exe scripts/armar_tabla_pagos.py
-.\.venv\Scripts\python.exe scripts/analizar_correlacion.py data/tabla_pagos.csv --excluir codigo_cliente codigo_unidad --periodo fecha_corte --agrupar-periodo corte --salida data/reportes/pagos
-.\.venv\Scripts\python.exe scripts/entrenar_modelos.py
-.\.venv\Scripts\python.exe scripts/generar_predicciones.py
+.\.venv\Scripts\python.exe scripts/1_excel_a_csv.py
+.\.venv\Scripts\python.exe scripts/2_armar_tabla.py
+.\.venv\Scripts\python.exe scripts/3_analizar_correlacion.py
+.\.venv\Scripts\python.exe scripts/4_entrenar_modelos.py
+.\.venv\Scripts\python.exe scripts/5_generar_predicciones.py
 ```
 
 > En Windows, antes de correr: `$env:PYTHONIOENCODING='utf-8'` para que se vean los emojis de la consola.
@@ -69,11 +76,11 @@ python -m venv .venv
 | 3 | Refinanciadas en la historia: no cuentan como "días sin pagar", pero sí como **señal de dificultad** |
 | 4 | `tuvo_refinanciada` **se mantiene** (respaldo del negocio), aunque es poco frecuente |
 
-### 3. Tabla de trabajo (`scripts/armar_tabla_pagos.py`)
+### 3. Tabla de trabajo (`scripts/2_armar_tabla.py`)
 - **2 478 filas:** 1 986 para entrenar (4 cortes de septiembre) + **492 para predecir** (1 nov), justo los 492 contratos de la plantilla.
 - Verificada a mano con un cliente en los 5 cortes.
 
-### 4. Correlación (`scripts/analizar_correlacion.py`)
+### 4. Correlación (`scripts/3_analizar_correlacion.py`)
 
 | Variable | AUC | Lectura |
 |---|---|---|
@@ -83,7 +90,7 @@ python -m venv .venv
 | `nro_cuota` | 0.61 | **Sorpresa:** los clientes antiguos se atrasan más (36 % vs 18 %) |
 | `dias_desde_ultimo_pago`, `tiene_pago_parcial`, `tuvo_refinanciada` | 0.51–0.54 | Débiles para ordenar; útiles como motivo |
 
-### 5. Modelos de solo pagos (`scripts/entrenar_modelos.py`)
+### 5. Modelos de solo pagos (`scripts/4_entrenar_modelos.py`)
 Validación por tiempo: entrena con 6 y 13 sep, deja de hueco el 20 sep y prueba con el 27 sep.
 
 | Modelo | Captura top 20 % | Precisión top 20 % | AUC |
@@ -92,7 +99,7 @@ Validación por tiempo: entrena con 6 y 13 sep, deja de hueco el 20 sep y prueba
 | Regresión logística | 53 % | 76 % | 0.82 |
 | **LightGBM** | **57 %** (máximo posible ~70 %) | **81 %** | **0.84** |
 
-### 6. CSV de respaldo (`scripts/generar_predicciones.py`)
+### 6. CSV de respaldo (`scripts/5_generar_predicciones.py`)
 - LightGBM entrenado con los 4 cortes → `predicciones/predicciones_solo_pagos.csv`.
 - Formato: `codigo_cliente, fecha_corte (2026-11-01), probabilidad`, con 492 filas y controles automáticos.
 

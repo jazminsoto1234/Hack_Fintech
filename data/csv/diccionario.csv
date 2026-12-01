@@ -1,0 +1,11 @@
+﻿Columna,Qué es,Formato o valores posibles,Ejemplo
+Código de cliente,Código anonimizado del contrato de leasing. Un código = un contrato = un vehículo durante todo el periodo.,CLI + 5 dígitos,CLI10027
+Código de unidad (API),Código del vehículo para consultar su recorrido en la API de Millennium Tracker (parámetro code).,6 letras + 4 dígitos,LRMFIB2429
+N° de cuota,Número de la cuota semanal dentro del contrato. Las cuotas son cada 7 días.,Número entero,41
+Fecha esperada de pago,Fecha de vencimiento vigente de la cuota.,"dd/mm/aaaa, del 31/08/2026 al 15/11/2026",02/09/2026
+N° de pagos,Cantidad de pagos hechos por el cliente para esa cuota hasta el 1 nov.,Número entero (0 = sin pagos),1
+Fecha del primer pago,Fecha del primer pago del cliente para esa cuota.,"dd/mm/aaaa, o «Sin pagos al 1 nov»",02/09/2026
+Fecha en que se completó,Fecha en que los pagos del cliente cubrieron la cuota,"dd/mm/aaaa, o «No completada al 1 nov»",02/09/2026
+Días hasta el primer pago,Fecha del primer pago menos fecha esperada.,"Número de días (negativo = pagó antes), o «No aplica» si no hubo pagos",0
+Días de atraso (hasta completar),Fecha en que se completó menos fecha esperada. Es el atraso de esa cuota.,"Número de días (negativo = pagó antes), o «No aplica» si no se completó",1
+Comentario,"Situación especial de la cuota, si la hay. Vacío = cuota sin situación especial.",Ver hoja Definiciones,Refinanciada

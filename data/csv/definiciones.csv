@@ -1,0 +1,18 @@
+﻿clave,valor
+Fechas del reto,
+Fecha de corte,Domingo 1 de noviembre de 2026. El archivo solo incluye pagos hechos hasta esa fecha.
+Historia,"Cuotas con fecha esperada del 31 ago al 1 nov 2026 (semanas ISO 36 a 44, de lunes a domingo)."
+Cuotas a predecir,"Cuotas con fecha esperada del 2 al 15 nov 2026 (semanas ISO 45 y 46). Su pago ocurre después del corte; si muestran un pago, es un pago adelantado hecho antes del 1 nov."
+Cómo se mide el pago,
+Pago del cliente,Pago en banco o recaudadora hecho por el cliente. Es lo único que cuenta para las fechas y el número de pagos.
+Días de atraso,Días calendario entre la fecha esperada y la fecha en que la cuota quedó cubierta. Un valor negativo es un pago adelantado; 0 es un pago el mismo día.
+Cuota completada,Los pagos del cliente cubren la cuota
+Cuota con pagos pero no completada,"N° de pagos de 1 o más y «No completada al 1 nov»: el cliente pagó una parte, pero al corte quedaba saldo."
+Valores del Comentario,
+"Fraccionada (acuerdo de pago), completada",La cuota se pagó en varias partes dentro de un plan de pagos acordado. Los días de atraso se miden hasta el último pago del plan.
+"Fraccionada (acuerdo de pago), en curso al 1 nov",Cuota con un plan de pagos o pagos parciales y saldo pendiente al corte.
+Refinanciada,"La cuota no tiene pagos, pero el cliente sí pagó la cuota siguiente: se considera refinanciada. No debe tratarse como cuota impaga."
+Otras aclaraciones,
+Fecha esperada vigente,Es la fecha de vencimiento vigente de cada cuota
+Recorrido,"Se consulta en la API de Millennium Tracker con el Código de unidad, para el rango del 31 ago al 1 nov 2026. Una semana sin reportes del GPS no es lo mismo que cero kilómetros."
+Confidencialidad,Los datos están anonimizados y se rigen por la Ley N.° 29733. No intentes identificar clientes ni reconstruir domicilios o rutinas personales.

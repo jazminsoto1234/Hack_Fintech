@@ -86,10 +86,10 @@ El Excel solo trae la fecha del **primer** pago y la fecha en que se **completó
 
 ## 8.3 Construcción ✅ (29 nov)
 
-**Script:** `scripts/armar_tabla_pagos.py` · **Reglas:** `reglas.json` · **Salida:** `data/tabla_pagos.csv` (no se sube a git)
+**Script:** `scripts/2_armar_tabla.py` · **Reglas:** `reglas.json` · **Salida:** `data/tabla_pagos.csv` (no se sube a git)
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/armar_tabla_pagos.py
+.\.venv\Scripts\python.exe scripts/2_armar_tabla.py
 ```
 
 Las reglas (7 días, 29 días, ventana de 14 días, refinanciadas, cortes) están en **`reglas.json`**. Si Millennium cambia una regla, se cambia ahí y se vuelve a correr el script.
@@ -143,7 +143,7 @@ Con la respuesta sobre refinanciadas se pueden usar en las variables **sin ver e
 ## 8.6 Correlación de las 7 variables con `y` (29 nov)
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/analizar_correlacion.py data/tabla_pagos.csv --excluir codigo_cliente codigo_unidad --periodo fecha_corte --agrupar-periodo corte --salida data/reportes/pagos
+.\.venv\Scripts\python.exe scripts/3_analizar_correlacion.py
 ```
 
 Se analizan las **1 986 filas con respuesta** (cortes de septiembre). En promedio, **27 %** se atrasó.
@@ -175,10 +175,10 @@ El script avisa cuando una variable predice **muy** bien, por si usa datos del f
 
 ## 8.7 Modelos de solo pagos (29 nov)
 
-**Script:** `scripts/entrenar_modelos.py` · **Salida:** `data/reportes/modelos/` · Librerías instaladas en `.venv`: `scikit-learn`, `lightgbm`.
+**Script:** `scripts/4_entrenar_modelos.py` · **Salida:** `data/reportes/modelos/` · Librerías instaladas en `.venv`: `scikit-learn`, `lightgbm`.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/entrenar_modelos.py
+.\.venv\Scripts\python.exe scripts/4_entrenar_modelos.py
 ```
 
 **Modelos** (pasos 0, 1 y 2 del doc 03): con las **7 variables** de 8.2.
@@ -240,10 +240,10 @@ El script avisa cuando una variable predice **muy** bien, por si usa datos del f
 
 ## 8.9 CSV de respaldo: predicciones de solo pagos ✅ (29 nov)
 
-**Script:** `scripts/generar_predicciones.py` · **Salida:** `predicciones/predicciones_solo_pagos.csv`
+**Script:** `scripts/5_generar_predicciones.py` · **Salida:** `predicciones/predicciones_solo_pagos.csv`
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/generar_predicciones.py
+.\.venv\Scripts\python.exe scripts/5_generar_predicciones.py
 ```
 
 - **Modelo:** LightGBM (el mejor en la validación, 8.7), entrenado con los **4 cortes de septiembre** (1 986 filas).
