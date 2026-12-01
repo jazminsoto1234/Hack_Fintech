@@ -67,27 +67,39 @@ def _racha_inact(trabajo_arr: np.ndarray) -> float:
     return float(max_r)
 
 
-def cargar_panel_gps(unidades_objetivo: list[str], r_vars: dict) -> pd.DataFrame | None:
-    if not DAILY_DIR.exists():
-        return None
-    archivos_d = [DAILY_DIR / f"{u}.csv" for u in unidades_objetivo if (DAILY_DIR / f"{u}.csv").exists()]
-    if not archivos_d:
+def _leer(carpeta, unidades, desde: str, hasta: str) -> list[pd.DataFrame]:
+    """CSV por unidad de una carpeta, recortados a [desde, hasta] (evita días repetidos entre descargas)."""
+    out = []
+    for u in unidades:
+        ruta = carpeta / f"{u}.csv"
+        if ruta.exists():
+            df = pd.read_csv(ruta, encoding="utf-8-sig")
+            out.append(df[(df["fecha"] >= desde) & (df["fecha"] <= hasta)])
+    return out
+
+
+def cargar_panel_gps(unidades_objetivo: list[str], r_vars: dict, incluir_semana_nov: bool = False) -> pd.DataFrame | None:
+    """Panel unidad × día. Entregable 1: 1 sep - 31 oct. Entregable 2 (incluir_semana_nov): + 1-8 nov."""
+    fin = "2026-11-08" if incluir_semana_nov else "2026-10-31"
+    partes_d = _leer(DAILY_DIR, unidades_objetivo, "2026-09-01", "2026-11-01" if incluir_semana_nov else fin)
+    if incluir_semana_nov:
+        partes_d += _leer(rutas.GPS_DIARIO_NOV, unidades_objetivo, "2026-11-02", fin)
+    if not partes_d:
         return None
 
-    df_d = pd.concat([pd.read_csv(p, encoding="utf-8-sig") for p in archivos_d], ignore_index=True)
+    df_d = pd.concat(partes_d, ignore_index=True)
     unidades = sorted(df_d["codigo_unidad"].unique())
 
-    archivos_e = [EVENTS_DIR / f"{u}.csv" for u in unidades if (EVENTS_DIR / f"{u}.csv").exists()]
-    if archivos_e:
-        ev_raw = pd.concat([pd.read_csv(p, encoding="utf-8-sig") for p in archivos_e], ignore_index=True)
-        if not ev_raw.empty:
-            df_e = ev_raw.pivot_table(index=["codigo_unidad", "fecha"], columns="cat", values="conteo", aggfunc="sum", fill_value=0).reset_index()
-        else:
-            df_e = pd.DataFrame(columns=["codigo_unidad", "fecha"])
+    partes_e = _leer(EVENTS_DIR, unidades, "2026-09-01", "2026-11-01" if incluir_semana_nov else fin)
+    if incluir_semana_nov:
+        partes_e += _leer(rutas.GPS_EVENTOS_NOV, unidades, "2026-11-02", fin)
+    ev_raw = pd.concat(partes_e, ignore_index=True) if partes_e else pd.DataFrame()
+    if not ev_raw.empty:
+        df_e = ev_raw.pivot_table(index=["codigo_unidad", "fecha"], columns="cat", values="conteo", aggfunc="sum", fill_value=0).reset_index()
     else:
         df_e = pd.DataFrame(columns=["codigo_unidad", "fecha"])
 
-    fechas = pd.date_range("2026-09-01", "2026-10-31", freq="D").strftime("%Y-%m-%d").tolist()
+    fechas = pd.date_range("2026-09-01", fin, freq="D").strftime("%Y-%m-%d").tolist()
     grid = pd.MultiIndex.from_product([unidades, fechas], names=["codigo_unidad", "fecha"]).to_frame(index=False)
 
     panel = grid.merge(df_d, on=["codigo_unidad", "fecha"], how="left").merge(df_e, on=["codigo_unidad", "fecha"], how="left")
@@ -203,6 +215,24 @@ def features_gps_corte(panel: pd.DataFrame, unidades: list[str], corte_str: str,
             "ev_riesgo_gps_14d": ev_cob + 2.0 * ev_ener + ev_off + 0.05 * ev_manip,
         })
     return pd.DataFrame(rows)
+
+
+def gps_para_cuotas(tc: pd.DataFrame, reglas: dict) -> pd.DataFrame:
+    """Entregable 2: variables GPS a corte + 7 días (al 1 nov -> hasta el 8 nov, semana nueva permitida).
+    En los cortes de entrenamiento se repite igual (6 sep -> GPS hasta el 13 sep)."""
+    r_vars = reglas.get("variables", {})
+    dias = int(reglas["cuota"]["dias_gps_despues_corte"])
+    panel = cargar_panel_gps(sorted(tc["codigo_unidad"].dropna().unique()), r_vars, incluir_semana_nov=True)
+    if panel is None:
+        return pd.DataFrame(columns=["codigo_unidad", "fecha_corte", *VARIABLES_GPS_TODAS])
+    con_gps = set(panel["codigo_unidad"])
+    feats = []
+    for c in sorted(tc["fecha_corte"].unique()):
+        us = [u for u in tc.loc[tc["fecha_corte"] == c, "codigo_unidad"].unique() if u in con_gps]
+        f = features_gps_corte(panel, us, (pd.Timestamp(c) + dias * DIA).strftime("%Y-%m-%d"), r_vars)
+        f["fecha_corte"] = c
+        feats.append(f)
+    return pd.concat(feats, ignore_index=True)
 
 
 def procesar_gps(

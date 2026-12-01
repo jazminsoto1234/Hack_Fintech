@@ -27,12 +27,15 @@ hack_fintech/
 │   ├── 6_entrenar_modelos.py          validación por tiempo (bloque A flota + bloque B GPS)
 │   ├── 7_generar_predicciones.py      CSV de entrega: final y respaldo (492 contratos)
 │   ├── 8_generar_bandeja_cobranza.py  bandeja diaria para el ERP (40 clientes/ejecutivo)
-│   ├── ejecutar_todo.py               ★ corre 2, 5, 6, 7 y 8 de punta a punta
+│   ├── 9_predicciones_cuota.py        Entregable 2: probabilidad por cuota (702 cuotas, Recall@20 %)
+│   ├── ejecutar_todo.py               ★ corre 2, 5, 6, 7, 8 y 9 de punta a punta
 │   └── nucleo/                    lógica compartida
 │       ├── rutas.py                   rutas del proyecto y lectura de reglas.json
 │       ├── excel.py                   conversión del Excel
 │       ├── cuotas.py                  lectura de la hoja "Cuotas y pagos"
 │       ├── tabla.py                   variables y respuesta y por corte
+│       ├── tabla_cuota.py             Entregable 2: una fila por cuota, sin contratos en mora
+│       ├── modelo_cuota.py            Entregable 2: modelos y validación con Recall@20 %
 │       ├── correlacion.py             AUC, IV, quintiles, estabilidad, fuga, redundancia
 │       ├── gps_api.py                 descarga GPS con límite de peticiones y resumen diario
 │       ├── gps.py                     variables GPS al corte
@@ -40,7 +43,8 @@ hack_fintech/
 │       ├── predicciones.py            CSV final y de respaldo
 │       └── cobranza.py                nivel de riesgo, canal, motivo y acción por contrato
 ├── predicciones/
-│   ├── predicciones_final.csv        ← Predicciones del modelo ganador (492 contratos)
+│   ├── predicciones_contrato.csv     ← Entregable 1: por contrato, solo datos hasta el 1 nov (492)
+│   ├── predicciones_cuota.csv        ← Entregable 2: por cuota (702 cuotas de la plantilla nueva)
 │   ├── predicciones_solo_pagos.csv   ← Respaldo baseline solo pagos (492 contratos)
 │   └── bandeja_cobranzas_erp.csv     ← Motivo, perfil, canal, prioridad diaria y acción ERP
 ├── docs/                      ← investigación y decisiones (01 a 08)
@@ -61,6 +65,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe scripts/1_excel_a_csv.py
 .\.venv\Scripts\python.exe scripts/3_analizar_correlacion.py                    # opcional: revisar variables
 .\.venv\Scripts\python.exe scripts/4_descargar_gps.py --todos --max-minutos 25   # opcional: completar GPS (MILLENNIUM_API_KEY en .env)
+.\.venv\Scripts\python.exe scripts/4_descargar_gps.py --semana-nueva            # opcional: GPS 2-8 nov (MILLENNIUM_API_KEY_NOV en .env)
 .\.venv\Scripts\python.exe scripts/ejecutar_todo.py
 ```
 
@@ -132,6 +137,8 @@ Validación por tiempo: entrena con 6 y 13 sep, deja de hueco el 20 sep y prueba
 - [x] Comparar el CSV con la **plantilla oficial** de 492 contratos (100 % coincidencia).
 - [x] Pipeline **GPS** incremental (`4_descargar_gps.py` + `5_procesar_gps.py`) y prueba en 41 unidades.
 - [x] **Motivo + acción** de cobranza por contrato listo para ERP (`bandeja_cobranzas_erp.csv`).
-- [ ] Completar descarga GPS del resto de la flota (`4_descargar_gps.py --todos`) si el tiempo/cuota de API lo permite (actualmente `predicciones_final.csv` usa el modelo uniforme de flota completa al no cubrir aún ≥90 % de GPS).
-- [ ] Incorporar el **cambio de regla** (lunes 30 nov, 8:00 p. m.) editando `reglas.json` y corriendo `ejecutar_todo.py`.
+- [ ] Completar descarga GPS del resto de la flota (`4_descargar_gps.py --todos`) si el tiempo/cuota de API lo permite (actualmente `predicciones_contrato.csv` usa el modelo uniforme de flota completa al no cubrir aún ≥90 % de GPS).
+- [x] **Cambio de regla (30 nov):** Entregable 2 por cuota (`9_predicciones_cuota.py`, sección `cuota` de `reglas.json`). Pagos: Recall@20 % = 0.68 en validación por tiempo.
+- [ ] Confirmar con Millennium si una cuota **refinanciada** del 2–15 nov cuenta como atraso en el Entregable 2 (hoy: sí, `reglas.json` → `cuota.refinanciada_cuenta_como_atraso`).
+- [ ] Sumar GPS al Entregable 2 (semana 2–8 nov con el token nuevo) cuando termine la descarga.
 - [ ] Entrega: repositorio + video (máx. 1 min) + PDF (máx. 7 láminas), **miércoles 2 dic, 4:00 p. m.**

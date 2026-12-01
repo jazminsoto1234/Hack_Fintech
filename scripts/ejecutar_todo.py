@@ -1,4 +1,4 @@
-"""Corre los pasos 2, 5, 6, 7 y 8 de punta a punta con las reglas de reglas.json.
+"""Corre los pasos 2, 5, 6, 7, 8 y 9 de punta a punta con las reglas de reglas.json.
 
 Si Millennium cambia una regla: editar reglas.json (o pasar --reglas otro.json) y volver a correr esto.
 Los pasos 1 (Excel -> CSV), 3 (correlación) y 4 (descarga GPS) se corren aparte.
@@ -15,6 +15,7 @@ from nucleo.modelos import entrenar_y_reportar
 from nucleo.predicciones import generar_predicciones
 
 armar_tabla = importlib.import_module("2_armar_tabla")  # el nombre empieza con número
+predicciones_cuota = importlib.import_module("9_predicciones_cuota")
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
@@ -35,4 +36,6 @@ if __name__ == "__main__":
     generar_predicciones(rutas.TABLA, rutas.TABLA_GPS, reglas, plantilla, rutas.PREDICCIONES, rutas.PREDICCIONES_FINAL)
     print("\n== [8] Bandeja de Cobranzas (ERP) ==")
     generar_bandeja(rutas.TABLA, rutas.TABLA_GPS, rutas.PREDICCIONES_FINAL, reglas, rutas.BANDEJA_ERP)
+    print("\n== [9] Entregable 2: predicciones por cuota ==")
+    predicciones_cuota.correr(reglas, Path(a.entrada))
     print("\n✔ Listo.")

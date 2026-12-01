@@ -1,6 +1,6 @@
 """CSV de entrega (codigo_cliente, fecha_corte, probabilidad):
   1. predicciones_solo_pagos.csv  respaldo: LightGBM con las 7 variables aprobadas
-  2. predicciones_final.csv       modelo mejorado; usa Pagos+GPS si la cobertura GPS del corte
+  2. predicciones_contrato.csv    Entregable 1, modelo mejorado (solo datos hasta el 1 nov); usa Pagos+GPS si la cobertura GPS del corte
                                   de predicción >= umbral de reglas.json, si no EnsamblePagos
 """
 

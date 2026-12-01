@@ -439,3 +439,35 @@ def descargar(solo_cache: bool = False, n_muestra: int = 64, todos: bool = False
 
     total_ready = len(list(DAILY_DIR.glob("*.csv")))
     print(f"✔ Descarga finalizada en {time.monotonic() - t0:.1f}s | Nuevas: {ok} | Errores: {err} | Total listas: {total_ready}")
+
+
+def descargar_semana_nueva(workers: int = 6, min_interval: float = 0.75) -> None:
+    """Cambio de regla del 30 nov: solo la semana 2-8 nov (token nuevo en .env), solo para las unidades
+    de la plantilla de cuotas. Se guarda aparte (gps_daily_nov/) para que el Entregable 1 no la use."""
+    global FROM_STR, TO_STR, DAILY_DIR, EVENTS_DIR, API_KEY
+    FROM_STR, TO_STR = "2026-11-02T00:00:00-05:00", "2026-11-08T23:59:59-05:00"
+    DAILY_DIR, EVENTS_DIR = rutas.GPS_DIARIO_NOV, rutas.GPS_EVENTOS_NOV
+    API_KEY = os.environ.get("MILLENNIUM_API_KEY_NOV", "")  # token nuevo del 30 nov
+    if not API_KEY:
+        raise RuntimeError("Falta MILLENNIUM_API_KEY_NOV (token nuevo) en .env")
+
+    t = pd.read_csv(rutas.TABLA, encoding="utf-8-sig")
+    clientes = set(pd.read_csv(rutas.PLANTILLA_CUOTA, encoding="utf-8-sig")["codigo_cliente"])
+    objetivos = sorted(t.loc[t["codigo_cliente"].isin(clientes), "codigo_unidad"].dropna().unique())
+    pendientes = [u for u in objetivos if not (DAILY_DIR / f"{u}.csv").exists()]
+    print(f"📥 Semana 2-8 nov: {len(objetivos)} unidades · pendientes: {len(pendientes)}")
+
+    limiter = RateLimiter(min_interval=min_interval)
+    ok, err = 0, 0
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        futuros = {ex.submit(descargar_unidad, u, limiter): u for u in pendientes}
+        for fut in as_completed(futuros):
+            try:
+                fut.result()
+                ok += 1
+            except Exception as exc:
+                err += 1
+                print(f"  ⚠ {futuros[fut]}: {exc}")
+            if (ok + err) % 20 == 0:
+                print(f"  Progreso: {ok} OK, {err} err", flush=True)
+    print(f"✔ Semana nueva lista | OK: {ok} | Errores: {err}")

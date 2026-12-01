@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cobranzas · prototipo Queen Bee</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">▲▲</span>
+      <div>
+        <h1>Cobranzas</h1>
+        <p class="sub" id="subtitulo"></p>
+      </div>
+    </div>
+    <nav class="vistas" id="vistas" role="tablist" aria-label="Secciones">
+      <button role="tab" data-vista="agenda" aria-selected="true">Mi agenda</button>
+      <button role="tab" data-vista="contratos" aria-selected="false">Contratos</button>
+      <button role="tab" data-vista="resumen" aria-selected="false">Resumen</button>
+    </nav>
+  </header>
+
+  <!-- Agenda por cuota + ficha -->
+  <main class="layout vista" id="vista-agenda">
+    <section class="panel lista" aria-label="Agenda">
+      <div class="cabeza-lista">
+        <nav class="dias" id="dias" role="tablist" aria-label="Día de trabajo"></nav>
+        <div class="progreso" id="progreso"></div>
+      </div>
+      <div class="filtros" role="group" aria-label="Filtros">
+        <button class="chip" data-filtro="semana1" aria-pressed="false">Vence 2–8 nov</button>
+        <button class="chip" data-filtro="semana2" aria-pressed="false">Vence 9–15 nov</button>
+        <button class="chip" data-filtro="aldia" aria-pressed="false">Al día</button>
+        <button class="chip" data-filtro="pendientes" aria-pressed="false">Pendientes</button>
+      </div>
+      <table class="tabla">
+        <thead><tr><th>#</th><th>Cliente</th><th>Vence</th><th>Riesgo</th><th>Canal</th><th></th></tr></thead>
+        <tbody id="filas"></tbody>
+      </table>
+      <p class="atajos">Teclado: <kbd>↑</kbd><kbd>↓</kbd> moverse · <kbd>1</kbd>–<kbd>4</kbd> registrar gestión</p>
+    </section>
+    <aside class="panel ficha" id="ficha" aria-live="polite"></aside>
+  </main>
+
+  <!-- Entregable 1: por contrato -->
+  <main class="layout vista" id="vista-contratos" hidden>
+    <section class="panel lista" aria-label="Contratos">
+      <div class="filtros" role="group" aria-label="Mostrar">
+        <button class="chip" data-contrato="top" aria-pressed="true">Top 20 %</button>
+        <button class="chip" data-contrato="todos" aria-pressed="false">Todos</button>
+        <button class="chip" data-contrato="aldia" aria-pressed="false">Al día</button>
+        <button class="chip" data-contrato="mora" aria-pressed="false">En mora</button>
+        <span class="contador" id="contador-contratos"></span>
+      </div>
+      <table class="tabla">
+        <thead><tr><th>#</th><th>Cliente</th><th>Riesgo</th><th>Situación</th><th>Canal</th></tr></thead>
+        <tbody id="filas-contratos"></tbody>
+      </table>
+    </section>
+    <aside class="panel ficha" id="ficha-contrato" aria-live="polite"></aside>
+  </main>
+
+  <!-- Resumen -->
+  <main class="vista contenido" id="vista-resumen" hidden></main>
+
+  <div class="aviso-flotante" id="toast" role="status" hidden></div>
+
+  <script src="datos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

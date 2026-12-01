@@ -20,6 +20,16 @@
     "refinanciada_cuenta_como_atraso": true
   },
 
+  "cuota": {
+    "_nota": "Entregable 2 (cambio de regla del 30 nov): una fila por cuota del 2-15 nov, sin contratos en mora al corte.",
+    "dias_mora_al_corte": 7,
+    "refinanciada_en_mora": true,
+    "refinanciada_cuenta_como_atraso": true,
+    "_pendiente": "refinanciada_cuenta_como_atraso: confirmar con Millennium (el aviso del 30 nov no lo menciona; el 29 nov dijeron que sí)",
+    "dias_gps_despues_corte": 7,
+    "metrica": "recall_top20"
+  },
+
   "variables": {
     "dias_ventana_historia": 14,
     "dias_aprobacion_refinanciamiento": 7,

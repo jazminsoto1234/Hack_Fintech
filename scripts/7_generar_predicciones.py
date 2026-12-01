@@ -1,7 +1,7 @@
-"""Paso 7: CSV de entrega (codigo_cliente, fecha_corte, probabilidad) -> predicciones/.
+"""Paso 7 (Entregable 1): CSV por contrato (codigo_cliente, fecha_corte, probabilidad) -> predicciones/.
 
   - predicciones_solo_pagos.csv  respaldo (LightGBM, 7 variables aprobadas)
-  - predicciones_final.csv       modelo mejorado (Pagos+GPS si hay cobertura GPS suficiente)
+  - predicciones_contrato.csv    Entregable 1: modelo mejorado, solo datos hasta el 1 nov (Pagos+GPS si hay cobertura GPS suficiente)
 """
 
 import argparse

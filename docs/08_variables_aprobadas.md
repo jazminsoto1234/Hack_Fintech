@@ -263,4 +263,4 @@ CLI10027,2026-11-01,0.1019
 - ✅ **`.gitignore`:** excepción configurada para `predicciones/*.csv`.
 - ✅ **Bug de refinanciadas corregido + cortes de octubre (4 oct y 11 oct):** 0 casos ambiguos al 1 nov, sumando +994 filas etiquetadas (2,980 en total).
 - ✅ **Mejora de pagos (`EnsamblePagos`) y pipeline GPS (`4_descargar_gps.py` + `5_procesar_gps.py`):** en validación OOT de 3 folds (1,491 filas), `EnsamblePagos` sube la captura Top 20 % de 58.1 % a **59.3 %** (AUC **0.866**, PR-AUC **0.785**). Con GPS (`41` unidades), `EnsamblePagosGPS` eleva AUC/PR-AUC a **0.889 / 0.843**.
-- ✅ **Orquestador único y bandeja ERP:** `scripts/ejecutar_todo.py` genera `predicciones/predicciones_final.csv`, `predicciones/predicciones_solo_pagos.csv` y `predicciones/bandeja_cobranzas_erp.csv` (40 clientes/ejecutivo/día).
+- ✅ **Orquestador único y bandeja ERP:** `scripts/ejecutar_todo.py` genera `predicciones/predicciones_contrato.csv`, `predicciones/predicciones_solo_pagos.csv` y `predicciones/bandeja_cobranzas_erp.csv` (40 clientes/ejecutivo/día).
