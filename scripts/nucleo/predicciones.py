@@ -68,14 +68,18 @@ def generar_predicciones(
         tg = pd.read_csv(tabla_gps_path, encoding="utf-8-sig")
         foto_g = tg[tg["y"].isna()].copy()
         cobertura_actual = len(foto_g) / max(len(foto_p), 1)
-        if cobertura_actual >= cobertura_min and len(foto_g) == len(foto_p):
+        if cobertura_actual >= cobertura_min:
             usar_gps = True
             train_g = tg[tg["y"].notna()].copy()
             mod_final = EnsamblePagosGPS(VARIABLES_PAGOS_AMPLIADAS, VARIABLES_GPS_PARSIMONIOSAS).fit(
                 train_g, train_g["y"].astype(int)
             )
-            foto_fin = foto_g[["codigo_cliente", "fecha_corte", "cuotas_adelantadas_completas"]].copy()
-            probs = mod_final.predict_proba(foto_g)[:, 1]
+            # contratos sin GPS: ensamble de solo pagos
+            p_gps = pd.Series(mod_final.predict_proba(foto_g)[:, 1], index=foto_g["codigo_cliente"].values)
+            p_pag = pd.Series(EnsamblePagos(VARIABLES_PAGOS_AMPLIADAS).fit(train_p, y_tr).predict_proba(foto_p)[:, 1],
+                              index=foto_p["codigo_cliente"].values)
+            foto_fin = foto_p[["codigo_cliente", "fecha_corte", "cuotas_adelantadas_completas"]].copy()
+            probs = p_gps.reindex(foto_fin["codigo_cliente"]).fillna(p_pag).to_numpy()
         else:
             cobertura_actual = len(foto_g) / max(len(foto_p), 1)
     else:
